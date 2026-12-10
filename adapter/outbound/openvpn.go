@@ -430,6 +430,18 @@ func (o *OpenVPN) startLocked(handshakeCtx context.Context) (ipStack, resolver.R
 	return o.tunDevice, o.resolver, nil
 }
 
+// ResetNetwork drops the active OpenVPN tunnel session (or aborts an in-flight
+// handshake) so the next dial reconnects over the host's current network.
+func (o *OpenVPN) ResetNetwork() {
+	o.sessionMu.Lock()
+	session := o.session
+	o.sessionMu.Unlock()
+	if session == nil {
+		return
+	}
+	o.handleNetworkChange(session)
+}
+
 func (o *OpenVPN) clearSession(session *openVPNSession) {
 	o.sessionMu.Lock()
 	if o.session == session {
