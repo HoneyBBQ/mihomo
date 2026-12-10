@@ -371,6 +371,7 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 			}
 			iface.FlushCache()
 			resolver.ResetConnection() // reset resolver's connection after default interface changed
+			iface.NotifyNetworkChange()
 		})
 		err = defaultInterfaceMonitor.Start()
 		if err != nil {
@@ -539,6 +540,7 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 
 	if !l.options.AutoDetectInterface {
 		resolver.ResetConnection()
+		iface.NotifyNetworkChange()
 	}
 
 	if options.FileDescriptor != 0 {
